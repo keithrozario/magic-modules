@@ -1,0 +1,119 @@
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+---
+name: 'Authorization'
+description: |
+  Authorization
+references:
+  guides:
+    'Register and manage ADK Agents': 'https://docs.cloud.google.com/gemini/enterprise/docs/register-and-manage-an-adk-agent'
+  api: 'https://cloud.google.com/generative-ai-app-builder/docs/reference/rpc/google.cloud.discoveryengine.v1alpha#authorization'
+min_version: beta
+
+base_url: 'projects/{{project}}/locations/{{location}}/authorizations'
+self_link: 'projects/{{project}}/locations/{{location}}/authorizations/{{authorization_id}}'
+create_url: 'projects/{{project}}/locations/{{location}}/authorizations?authorizationId={{authorization_id}}'
+immutable: true
+import_format:
+  - 'projects/{{project}}/locations/{{location}}/authorizations/{{authorization_id}}'
+timeouts:
+  insert_minutes: 5
+  update_minutes: 5
+examples:
+  - name: 'discoveryengine_authorization_example'
+    primary_resource_id: 'example'
+    vars:
+      display_name: 'example'
+parameters:
+  - name: 'location'
+    type: String
+    description: |
+      The multi-region of your data store: global, us, or eu
+    url_param_only: true
+    required: true
+    immutable: true
+  - name: 'authorizationId'
+    type: String
+    description: |
+      The unique id of the authorization
+    url_param_only: true
+    required: true
+    immutable: true
+properties:
+  - name: 'name'
+    type: String
+    description: |
+      Resource name of the authorization.
+      Format:
+      'projects/{project}/locations/{location}/authorizations/{authorization}'
+
+      It must be a UTF-8 encoded string with a length limit of 1024 characters.
+    output: true
+  - name: 'displayName'
+    type: String
+    required: true
+    description: |
+      The display name of the authorization.
+
+      It must be a UTF-8 encoded string with a length limit of 128 characters.
+  - name: 'serverSideOauth2'
+    type: NestedObject
+    description: |
+      Server-side OAuth2 configuration.
+    required: true
+    properties:
+      - name: 'clientId'
+        type: String
+        description: |
+          The OAuth2 client id
+        required: true
+      - name: 'clientSecret'
+        type: String
+        description: |
+          The OAuth2 client secret.
+
+          Encrypted at rest.
+        required: true
+        ignore_read: true
+      - name: 'tokenUri'
+        type: String
+        description: |
+          The HTTP endpoint that exchanges a client authorization for an access token.
+        required: true
+      - name: 'authorizationUri'
+        type: String
+        description: |
+          The URI the user is directed to when they need to authorize. Should include everything required for a successful authorization: OAuth id, extra flags, etc.
+
+          Example: https://accounts.google.com/o/oauth2/v2/auth?clientId=OAUTH_ID&scope=https://www.googleapis.com/auth/calendar.events&responseType=code&access_type=offline&prompt=consent
+
+          The redirectUri parameter will be overwritten by the Vertex AI Search frontend.
+        required: true
+      - name: 'scopes'
+        type: Array
+        description: |
+          The scopes to request
+
+          Example: https://www.googleapis.com/auth/calendar.events
+
+          If omitted, no additional scopes are requested beyond those required by the authorization uri. If set, it will overwrite the scopes in the authorization uri when acquiring user authorization.
+        item_type:
+          type: String
+        required: false
+      - name: 'pkceVerificationEnabled'
+        type: Boolean
+        description: |
+          Whether to enable PKCE verification.
+
+          https://datatracker.ietf.org/doc/html/rfc7636#section-3.1/
+        required: false

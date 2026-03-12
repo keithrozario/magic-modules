@@ -1,0 +1,13 @@
+resource "google_discovery_engine_authorization" "{{$.PrimaryResourceId}}" {
+  provider          = google-beta
+  location          = "global"
+  authorization_id  = "example"
+  display_name      = "{{index $.Vars "display_name"}}%{random_suffix}"
+
+  server_side_oauth2 {
+    client_id         = "test-client-id"
+    client_secret     = "test-client-secret"
+    token_uri         = "https://accounts.google.com/o/oauth2/token"
+    authorization_uri = "https://accounts.google.com/o/oauth2/auth?access_type=offline"
+  }
+}
